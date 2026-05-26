@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Alibaba Cloud — AI Expansion Financial Analysis</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --bg: #0D0D0D;
+    --surface: #161616;
+    --surface2: #1E1E1E;
+    --border: #2A2A2A;
+    --orange: #FF6A00;
+    --orange-dim: rgba(255,106,0,0.12);
+    --orange-glow: rgba(255,106,0,0.25);
+    --white: #F0F0F0;
+    --muted: #888;
+    --green: #00C875;
+    --red: #FF4C4C;
+    --yellow: #FFB800;
+    --nav-h: 64px;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --font: Arial, 'Helvetica Neue', system-ui, sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;font-size:16px;}
+  body{background:var(--bg);color:var(--white);font-family:var(--font);line-height:1.6;overflow-x:hidden;}
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--orange);border-radius:3px;}
+
+  /* ─── NAV ─── */
+  #nav{
+    position:fixed;top:0;left:0;right:0;z-index:999;
+    height:var(--nav-h);
+    background:rgba(13,13,13,0.92);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 2rem;
+    gap:1rem;
+  }
+  .nav-brand{display:flex;align-items:center;gap:10px;text-decoration:none;}
+  .nav-brand .logo{
+    width:32px;height:32px;border-radius:8px;
+    background:linear-gradient(135deg,var(--orange),#FF8C00);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;font-size:14px;color:#000;
+    flex-shrink:0;
+  }
+  .nav-brand span{font-weight:700;font-size:15px;color:var(--white);letter-spacing:.5px;}
+  .nav-links{display:flex;gap:.25rem;align-items:center;}
+  .nav-links a{
+    color:var(--muted);text-decoration:none;font-size:12px;font-weight:600;
+    letter-spacing:.8px;padding:6px 10px;border-radius:6px;
+    transition:color .2s,background .2s;text-transform:uppercase;
+  }
+  .nav-links a:hover,.nav-links a.active{color:var(--orange);background:var(--orange-dim);}
+  #langBtn{
+    background:var(--orange);color:#000;border:none;
+    padding:6px 14px;border-radius:6px;font-size:12px;font-weight:700;
+    cursor:pointer;letter-spacing:.8px;transition:opacity .2s;flex-shrink:0;
+  }
+  #langBtn:hover{opacity:.85;}
+
+  /* ─── SECTIONS ─── */
+  section{padding:100px 0 80px;min-height:100vh;}
+  section:first-of-type{padding-top:calc(var(--nav-h) + 0px);}
+  .container{max-width:1200px;margin:0 auto;padding:0 2rem;}
+
+  /* ─── SECTION HEADER ─── */
+  .section-tag{
+    display:inline-block;background:var(--orange-dim);color:var(--orange);
+    font-size:11px;font-weight:700;letter-spacing:1.5px;
+    padding:4px 12px;border-radius:4px;margin-bottom:16px;
+    border:1px solid rgba(255,106,0,0.3);
+    text-transform:uppercase;
+  }
+  .section-title{font-size:clamp(26px,4vw,40px);font-weight:800;line-height:1.15;margin-bottom:12px;}
+  .section-title span{color:var(--orange);}
+  .section-sub{color:var(--muted);font-size:15px;max-width:640px;margin-bottom:48px;line-height:1.7;}
+  .divider{width:56px;height:3px;background:var(--orange);margin:16px 0 40px;border-radius:2px;}
+
+  /* ─── CARDS ─── */
+  .card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius-lg);padding:28px;
+    transition:border-color .25s,transform .2s;
+  }
+  .card:hover{border-color:rgba(255,106,0,0.35);transform:translateY(-2px);}
+  .card-grid{display:grid;gap:20px;}
+  .grid-2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));}
+  .grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
+  .grid-4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));}
+
+  /* ─── STAT CARD ─── */
+  .stat-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius-lg);padding:28px 24px;text-align:center;
+    position:relative;overflow:hidden;transition:border-color .25s;
+  }
+  .stat-card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--orange),#FF8C00);
+  }
+  .stat-card:hover{border-color:var(--orange);}
+  .stat-value{font-size:clamp(28px,4vw,40px);font-weight:900;color:var(--orange);line-height:1;}
+  .stat-label{color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.5px;margin-top:10px;}
+  .stat-sub{color:#666;font-size:11px;margin-top:6px;}
+
+  /* ─── TABLES ─── */
+  .tbl-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border);}
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  thead{background:var(--surface2);}
+  th{
+    padding:14px 16px;text-align:left;
+    color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px;
+    text-transform:uppercase;border-bottom:1px solid var(--border);
+    white-space:nowrap;
+  }
+  td{
+    padding:13px 16px;border-bottom:1px solid rgba(42,42,42,.5);
+    font-size:14px;
+  }
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(255,106,0,0.04);}
+  .tr-total td{background:var(--surface2);font-weight:700;color:var(--orange);}
+  .tr-highlight td{background:rgba(0,200,117,0.06);color:var(--green);}
+  .num{text-align:right;font-variant-numeric:tabular-nums;}
+  .positive{color:var(--green);}
+  .negative{color:var(--red);}
+  .neutral{color:var(--white);}
+
+  /* ─── METRIC CARDS ─── */
+  .metric-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius-lg);padding:22px 24px;
+    display:flex;flex-direction:column;gap:8px;
+    transition:border-color .25s;
+  }
+  .metric-card:hover{border-color:var(--orange);}
+  .metric-label{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase;}
+  .metric-value{font-size:clamp(22px,3vw,32px);font-weight:900;}
+  .metric-formula{font-size:11px;color:#666;font-family:monospace;margin-top:4px;line-height:1.5;}
+
+  /* ─── BADGE ─── */
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:10px 22px;border-radius:8px;font-weight:800;font-size:15px;
+    letter-spacing:1px;
+  }
+  .badge-accept{background:rgba(0,200,117,.15);color:var(--green);border:1.5px solid rgba(0,200,117,.4);}
+  .badge-reject{background:rgba(255,76,76,.15);color:var(--red);border:1.5px solid rgba(255,76,76,.4);}
+
+  /* ─── WACC PILL ─── */
+  .wacc-box{
+    background:linear-gradient(135deg,var(--orange),#FF4500);
+    border-radius:var(--radius-lg);padding:28px 32px;
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+  }
+  .wacc-big{font-size:64px;font-weight:900;color:#000;line-height:1;}
+  .wacc-lbl{font-size:14px;font-weight:700;color:rgba(0,0,0,.7);letter-spacing:1px;margin-top:6px;}
+
+  /* ─── HERO ─── */
+  #hero{
+    min-height:100vh;padding-top:var(--nav-h);
+    background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(255,106,0,.1) 0%,transparent 65%),
+               linear-gradient(180deg,var(--bg) 0%,#0A0A0A 100%);
+    display:flex;align-items:center;
+    position:relative;overflow:hidden;
+  }
+  #hero::before{
+    content:'';position:absolute;inset:0;
+    background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23FF6A00' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events:none;
+  }
+  .hero-inner{position:relative;z-index:1;width:100%;}
+  .hero-eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--orange-dim);border:1px solid rgba(255,106,0,.3);
+    border-radius:100px;padding:6px 16px;
+    font-size:12px;font-weight:700;color:var(--orange);
+    letter-spacing:1px;text-transform:uppercase;margin-bottom:24px;
+  }
+  .hero-eyebrow .dot{width:7px;height:7px;background:var(--orange);border-radius:50%;animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
+  .hero-title{
+    font-size:clamp(32px,6vw,72px);font-weight:900;
+    line-height:1.05;letter-spacing:-1px;margin-bottom:20px;
+  }
+  .hero-title .accent{
+    background:linear-gradient(135deg,var(--orange),#FF4500);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  }
+  .hero-sub{font-size:clamp(15px,2vw,20px);color:var(--muted);max-width:660px;line-height:1.65;margin-bottom:44px;}
+  .hero-actions{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:72px;}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--orange),#FF4500);
+    color:#000;font-weight:800;font-size:14px;letter-spacing:.5px;
+    padding:14px 28px;border-radius:8px;border:none;cursor:pointer;
+    text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+    transition:opacity .2s,transform .15s;
+  }
+  .btn-primary:hover{opacity:.9;transform:translateY(-1px);}
+  .btn-secondary{
+    background:transparent;color:var(--white);font-weight:700;font-size:14px;
+    padding:13px 28px;border-radius:8px;border:1.5px solid var(--border);cursor:pointer;
+    text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+    transition:border-color .2s,color .2s;letter-spacing:.5px;
+  }
+  .btn-secondary:hover{border-color:var(--orange);color:var(--orange);}
+
+  /* ─── FORMULA BOX ─── */
+  .formula-box{
+    background:var(--surface2);border:1px solid var(--border);
+    border-radius:var(--radius);padding:18px 22px;
+    font-family:monospace;font-size:14px;color:var(--white);
+    margin:20px 0;line-height:1.8;
+  }
+  .formula-box .fo{color:var(--orange);}
+  .formula-box .fg{color:var(--green);}
+  .formula-box .fm{color:var(--muted);}
+
+  /* ─── SIMULATOR ─── */
+  .sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  @media(max-width:900px){.sim-grid{grid-template-columns:1fr;}}
+  .slider-group{margin-bottom:24px;}
+  .slider-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .slider-name{font-size:13px;font-weight:700;color:var(--white);letter-spacing:.5px;}
+  .slider-val{
+    font-size:14px;font-weight:800;color:var(--orange);
+    background:var(--orange-dim);padding:4px 12px;border-radius:6px;
+    font-variant-numeric:tabular-nums;min-width:80px;text-align:center;
+  }
+  input[type=range]{
+    width:100%;height:5px;border-radius:3px;
+    background:var(--border);outline:none;cursor:pointer;
+    -webkit-appearance:none;appearance:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:18px;height:18px;border-radius:50%;
+    background:var(--orange);cursor:pointer;
+    box-shadow:0 0 8px rgba(255,106,0,.5);
+    transition:transform .15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2);}
+  input[type=range]::-moz-range-thumb{
+    width:18px;height:18px;border-radius:50%;
+    background:var(--orange);cursor:pointer;border:none;
+  }
+
+  /* ─── RESULT PANEL ─── */
+  .result-panel{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius-lg);padding:28px;
+  }
+  .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+  @media(max-width:600px){.result-grid{grid-template-columns:repeat(2,1fr);}}
+  .result-item{text-align:center;padding:16px 10px;background:var(--surface2);border-radius:var(--radius);}
+  .result-item .rv{font-size:22px;font-weight:900;line-height:1;}
+  .result-item .rl{font-size:11px;color:var(--muted);letter-spacing:.8px;margin-top:6px;text-transform:uppercase;}
+
+  /* ─── TORNADO ─── */
+  .tornado-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;}
+
+  /* ─── REAL OPTIONS ─── */
+  .option-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius-lg);padding:26px;margin-bottom:20px;
+  }
+  .option-title{font-size:16px;font-weight:800;color:var(--orange);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+  .option-tag{
+    display:inline-block;padding:3px 10px;border-radius:4px;
+    font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  }
+  .tag-call{background:rgba(0,200,117,.15);color:var(--green);border:1px solid rgba(0,200,117,.3);}
+  .tag-put{background:rgba(255,76,76,.15);color:var(--red);border:1px solid rgba(255,76,76,.3);}
+  .tag-neutral{background:var(--orange-dim);color:var(--orange);border:1px solid rgba(255,106,0,.3);}
+  .kv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:16px;}
+  .kv{background:var(--surface2);border-radius:var(--radius);padding:12px 14px;}
+  .kv .k{font-size:10px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:4px;}
+  .kv .v{font-size:16px;font-weight:800;}
+
+  /* ─── PHASE PILLS ─── */
+  .phase-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:24px;}
+  .phase{border-radius:var(--radius-lg);padding:20px 22px;border:1px solid var(--border);}
+  .phase-1{border-color:rgba(255,106,0,.4);background:rgba(255,106,0,.06);}
+  .phase-2{border-color:rgba(255,184,0,.4);background:rgba(255,184,0,.05);}
+  .phase-3{border-color:rgba(0,200,117,.4);background:rgba(0,200,117,.05);}
+  .phase-num{font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:8px;text-transform:uppercase;}
+  .phase-1 .phase-num{color:var(--orange);}
+  .phase-2 .phase-num{color:var(--yellow);}
+  .phase-3 .phase-num{color:var(--green);}
+  .phase-locations{font-size:14px;font-weight:600;line-height:1.6;}
+  .phase-years{font-size:12px;color:var(--muted);margin-top:6px;}
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar{background:var(--border);border-radius:3px;height:6px;margin-top:6px;overflow:hidden;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--orange),#FF4500);border-radius:3px;transition:width .6s ease;}
+
+  /* ─── CHART CONTAINER ─── */
+  .chart-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin-top:24px;}
+  .chart-box canvas{max-height:360px;}
+
+  /* ─── DECISION BOX ─── */
+  .decision-box{
+    background:linear-gradient(135deg,rgba(0,200,117,.1),rgba(0,200,117,.05));
+    border:1.5px solid rgba(0,200,117,.3);
+    border-radius:var(--radius-lg);padding:28px 32px;
+    margin-top:32px;text-align:center;
+  }
+  .decision-title{font-size:24px;font-weight:900;color:var(--green);margin-bottom:8px;}
+  .decision-sub{color:var(--muted);font-size:14px;line-height:1.7;}
+
+  /* ─── FOOTER ─── */
+  footer{
+    background:var(--surface);border-top:1px solid var(--border);
+    padding:32px 2rem;text-align:center;
+  }
+  footer p{color:var(--muted);font-size:13px;line-height:1.7;}
+  footer strong{color:var(--orange);}
+
+  /* ─── RESPONSIVE ─── */
+  @media(max-width:768px){
+    .nav-links{display:none;}
+    #nav{padding:0 1rem;}
+    section{padding:80px 0 60px;}
+    .container{padding:0 1rem;}
+    .hero-title{font-size:36px;}
+    .sim-grid{grid-template-columns:1fr;}
+    .result-grid{grid-template-columns:repeat(2,1fr);}
+  }
+
+  /* ─── LANG HIDDEN ─── */
+  [data-lang]{transition:opacity .2s;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ NAV ═══════════════════════════ -->
+<nav id="nav">
+  <a class="nav-brand" href="#hero">
+    <div class="logo">ALI</div>
+    <span data-lang="en">Alibaba Cloud</span><span data-lang="es" style="display:none">Alibaba Cloud</span>
+  </a>
+  <div class="nav-links">
+    <a href="#financial" data-en="FINANCIAL" data-es="FINANCIERO">FINANCIAL</a>
+    <a href="#project"   data-en="PROJECT"   data-es="PROYECTO">PROJECT</a>
+    <a href="#analysis"  data-en="ANALYSIS"  data-es="ANÁLISIS">ANALYSIS</a>
+    <a href="#simulator" data-en="SIMULATOR" data-es="SIMULADOR">SIMULATOR</a>
+    <a href="#risks"     data-en="RISKS"     data-es="RIESGOS">RISKS</a>
+    <a href="#realoptions" data-en="REAL OPTIONS" data-es="OPCIONES REALES">REAL OPTIONS</a>
+    <a href="#conclusion" data-en="CONCLUSION" data-es="CONCLUSIÓN">CONCLUSION</a>
+  </div>
+  <button id="langBtn" onclick="toggleLang()">ESP</button>
+</nav>
+
+<!-- ═══════════════════════════ HERO ═══════════════════════════ -->
+<section id="hero">
+  <div class="container hero-inner">
+    <div class="hero-eyebrow">
+      <span class="dot"></span>
+      <span data-lang="en">University Financial Evaluation · FY2025</span>
+      <span data-lang="es" style="display:none">Evaluación Financiera Universitaria · FY2025</span>
+    </div>
+    <h1 class="hero-title">
+      <span data-lang="en">ALIBABA CLOUD<br><span class="accent">GLOBAL AI EXPANSION</span></span>
+      <span data-lang="es" style="display:none">ALIBABA CLOUD<br><span class="accent">EXPANSIÓN IA GLOBAL</span></span>
+    </h1>
+    <p class="hero-sub">
+      <span data-lang="en">Financial viability analysis of Alibaba's $52.4B AI infrastructure investment — NPV, IRR, Real Options &amp; Risk Simulation.</span>
+      <span data-lang="es" style="display:none">Análisis de viabilidad financiera de la inversión de $52.4B en infraestructura de IA — VPN, TIR, Opciones Reales y Simulación de Riesgos.</span>
+    </p>
+    <div class="hero-actions">
+      <a href="#analysis" class="btn-primary">
+        ▶&nbsp;<span data-lang="en">View Analysis</span><span data-lang="es" style="display:none">Ver Análisis</span>
+      </a>
+      <a href="#simulator" class="btn-secondary">
+        ⟳&nbsp;<span data-lang="en">Run Simulator</span><span data-lang="es" style="display:none">Ejecutar Simulador</span>
+      </a>
+    </div>
+
+    <!-- Hero stat cards -->
+    <div class="card-grid grid-4">
+      <div class="stat-card">
+        <div class="stat-value">$52.4B</div>
+        <div class="stat-label"><span data-lang="en">Total 3-Year Investment</span><span data-lang="es" style="display:none">Inversión Total 3 Años</span></div>
+        <div class="stat-sub" data-lang="en">FY2024–FY2026</div>
+        <div class="stat-sub" data-lang="es" style="display:none">FY2024–FY2026</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:var(--green)">+34%</div>
+        <div class="stat-label"><span data-lang="en">Cloud Revenue Growth YoY</span><span data-lang="es" style="display:none">Crecimiento Ingresos Nube</span></div>
+        <div class="stat-sub">Q3 FY2025</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="font-size:22px;padding-top:8px;">Triple-digit</div>
+        <div class="stat-label"><span data-lang="en">AI Product Growth</span><span data-lang="es" style="display:none">Crecimiento Productos IA</span></div>
+        <div class="stat-sub"><span data-lang="en">Consecutive quarters</span><span data-lang="es" style="display:none">Trimestres consecutivos</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">~4%</div>
+        <div class="stat-label"><span data-lang="en">Global Cloud Market Share</span><span data-lang="es" style="display:none">Cuota de Mercado Global</span></div>
+        <div class="stat-sub"><span data-lang="en">Target: 6–8%</span><span data-lang="es" style="display:none">Objetivo: 6–8%</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ FINANCIAL ═══════════════════════════ -->
+<section id="financial">
+  <div class="container">
+    <div class="section-tag"><span data-lang="en">Section 01</span><span data-lang="es" style="display:none">Sección 01</span></div>
+    <h2 class="section-title">
+      <span data-lang="en"><span>WACC</span> &amp; Capital Structure</span>
+      <span data-lang="es" style="display:none"><span>WACC</span> y Estructura de Capital</span>
+    </h2>
+    <div class="divider"></div>
+
+    <!-- WACC & CAPM -->
+    <div class="card-grid grid-2" style="margin-bottom:32px;">
+      <div>
+        <div class="wacc-box">
+          <div class="wacc-big">9.2%</div>
+          <div class="wacc-lbl">WACC</div>
+        </div>
+        <div class="formula-box" style="margin-top:16px;">
+          <span class="fm">WACC = </span>
+          <span class="fo">0.65</span> × <span class="fg">12.5%</span>
+          + <span class="fo">0.35</span> × <span class="fg">3.075%</span>
+          = <span class="fo">9.2%</span><br>
+          <span class="fm">Ke (CAPM) = </span><span class="fg">4.5%</span>
+          + <span class="fo">1.3</span> × <span class="fg">6.15%</span>
+          = <span class="fo">12.5%</span><br>
+          <span class="fm">Kd after-tax = </span><span class="fg">4.1%</span>
+          × (1 − <span class="fo">25%</span>) = <span class="fo">3.075%</span>
+        </div>
+        <!-- CAPM components -->
+        <div class="card-grid grid-3" style="margin-top:16px;">
+          <div class="kv"><div class="k">Rf</div><div class="v" style="color:var(--orange)">4.5%</div></div>
+          <div class="kv"><div class="k">Beta (β)</div><div class="v" style="color:var(--orange)">1.3</div></div>
+          <div class="kv"><div class="k">ERP</div><div class="v" style="color:var(--orange)">6.15%</div></div>
+          <div class="kv"><div class="k">Ke</div><div class="v" style="color:var(--green)">12.5%</div></div>
+          <div class="kv"><div class="k">Kd pre-tax</div><div class="v" style="color:var(--white)">4.1%</div></div>
+          <div class="kv"><div class="k">Tax Rate</div><div class="v" style="color:var(--white)">25%</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:20px;">
+          <div class="metric-label" style="margin-bottom:16px;"><span data-lang="en">Capital Structure</span><span data-lang="es" style="display:none">Estructura de Capital</span></div>
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px;">
+            <div style="flex:65;background:linear-gradient(90deg,var(--orange),#FF4500);height:28px;border-radius:6px 0 0 6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#000;">65% <span data-lang="en">Equity</span><span data-lang="es" style="display:none">Capital</span></div>
+            <div style="flex:35;background:var(--surface2);height:28px;border-radius:0 6px 6px 0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--muted);">35% <span data-lang="en">Debt</span><span data-lang="es" style="display:none">Deuda</span></div>
+          </div>
+          <div class="kv-grid">
+            <div class="kv"><div class="k"><span data-lang="en">Equity Weight</span><span data-lang="es" style="display:none">Peso Capital</span></div><div class="v" style="color:var(--orange)">65%</div></div>
+            <div class="kv"><div class="k"><span data-lang="en">Debt Weight</span><span data-lang="es" style="display:none">Peso Deuda</span></div><div class="v">35%</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="metric-label" style="margin-bottom:16px;">WACC <span data-lang="en">Sensitivity</span><span data-lang="es" style="display:none">Sensibilidad</span></div>
+          <div class="kv-grid">
+            <div class="kv"><div class="k"><span data-lang="en">Bear (WACC+2%)</span><span data-lang="es" style="display:none">Pesimista +2%</span></div><div class="v" style="color:var(--red)">11.2%</div></div>
+            <div class="kv"><div class="k"><span data-lang="en">Base</span><span data-lang="es" style="display:none">Base</span></div><div class="v" style="color:var(--orange)">9.2%</div></div>
+            <div class="kv"><div class="k"><span data-lang="en">Bull (WACC−2%)</span><span data-lang="es" style="display:none">Optimista −2%</span></div><div class="v" style="color:var(--green)">7.2%</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cost Structure Table -->
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:16px;color:var(--white);">
+      <span data-lang="en">Capital Investment Cost Structure</span>
+      <span data-lang="es" style="display:none">Estructura de Costos de Capital</span>
+    </h3>
+    <div class="tbl-wrap" style="margin-bottom:32px;">
+      <table>
+        <thead>
+          <tr>
+            <th><span data-lang="en">Category</span><span data-lang="es" style="display:none">Categoría</span></th>
+            <th class="num"><span data-lang="en">Amount (M)</span><span data-lang="es" style="display:none">Monto (M)</span></th>
+            <th class="num"><span data-lang="en">% of Total</span><span data-lang="es" style="display:none">% del Total</span></th>
+            <th><span data-lang="en">Weight</span><span data-lang="es" style="display:none">Peso</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Data Center CAPEX</td>
+            <td class="num">$28,000M</td>
+            <td class="num">53%</td>
+            <td><div class="progress-bar"><div class="progress-fill" style="width:53%"></div></div></td>
+          </tr>
+          <tr>
+            <td>AI Chip Procurement</td>
+            <td class="num">$12,000M</td>
+            <td class="num">23%</td>
+            <td><div class="progress-bar"><div class="progress-fill" style="width:23%"></div></div></td>
+          </tr>
+          <tr>
+            <td>R&D Foundation Models</td>
+            <td class="num">$8,000M</td>
+            <td class="num">15%</td>
+            <td><div class="progress-bar"><div class="progress-fill" style="width:15%"></div></div></td>
+          </tr>
+          <tr>
+            <td>Sales &amp; Marketing</td>
+            <td class="num">$3,000M</td>
+            <td class="num">6%</td>
+            <td><div class="progress-bar"><div class="progress-fill" style="width:6%"></div></div></td>
+          </tr>
+          <tr>
+            <td>Working Capital</td>
+            <td class="num">$1,400M</td>
+            <td class="num">3%</td>
+            <td><div class="progress-bar"><div class="progress-fill" style="width:3%"></div></div></td>
+          </tr>
+          <tr class="tr-total">
+            <td>TOTAL</td>
+            <td class="num">$52,400M</td>
+            <td class="num">100%</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Annual OPEX -->
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:16px;color:var(--white);">
+      <span data-lang="en">Annual OPEX — Year 4+</span>
+      <span data-lang="es" style="display:none">OPEX Anual — Año 4+</span>
+    </h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><span data-lang="en">Operating Expense</span><span data-lang="es" style="display:none">Gasto Operativo</span></th>
+            <th class="num"><span data-lang="en">Annual Amount</span><span data-lang="es" style="display:none">Monto Anual</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>DC Operations</td><td class="num">$4,200M</td></tr>
+          <tr><td>R&amp;D &amp; Training</td><td class="num">$2,000M</td></tr>
+          <tr><td>Personnel</td><td class="num">$1,800M</td></tr>
+          <tr><td>Sales &amp; Marketing</td><td class="num">$1,200M</td></tr>
+          <tr class="tr-total"><td>TOTAL OPEX</td><td class="num">$9,200M / <span data-lang="en">year</span><span data-lang="es" style="display:none">año</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ PROJECT ═══════════════════════════ -->
+<section id="project" style="background:linear-gradient(180deg,var(--bg),var(--surface));">
+  <div class="container">
+    <div class="section-tag"><span data-lang="en">Section 02</span><span data-lang="es" style="display:none">Sección 02</span></div>
+    <h2 class="section-title">
+      <span data-lang="en"><span>Project</span> Overview</span>
+      <span data-lang="es" style="display:none"><span>Descripción</span> del Proyecto</span>
+    </h2>
+    <div class="divider"></div>
+
+    <!-- Market metrics -->
+    <div class="card-grid grid-4" style="margin-bottom:32px;">
+      <div class="stat-card">
+        <div class="stat-value" style="font-size:28px;">$1.2T</div>
+        <div class="stat-label">TAM 2030</div>
+        <div class="stat-sub">18% CAGR</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="font-size:28px;">$4.35B</div>
+        <div class="stat-label"><span data-lang="en">Q3 FY2025 Revenue</span><span data-lang="es" style="display:none">Ingresos Q3 FY2025</span></div>
+        <div class="stat-sub">~$17.4B <span data-lang="en">annualized</span><span data-lang="es" style="display:none">anualizado</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="font-size:28px;">#4</div>
+        <div class="stat-label"><span data-lang="en">Global Rank</span><span data-lang="es" style="display:none">Ranking Global</span></div>
+        <div class="stat-sub">#1 Asia</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="font-size:28px;">$2.8M</div>
+        <div class="stat-label"><span data-lang="en">Avg Enterprise Contract</span><span data-lang="es" style="display:none">Contrato Emp. Promedio</span></div>
+        <div class="stat-sub"><span data-lang="en">per year</span><span data-lang="es" style="display:none">por año</span></div>
+      </div>
+    </div>
+
+    <div class="card-grid grid-2" style="margin-bottom:32px;">
+      <!-- Revenue model -->
+      <div class="card">
+        <div class="metric-label" style="margin-bottom:20px;"><span data-lang="en">Revenue Model Mix</span><span data-lang="es" style="display:none">Mezcla de Modelo de Ingresos</span></div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;font-weight:600;">IaaS</span><span style="color:var(--orange);font-weight:700;">45%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:45%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;font-weight:600;">PaaS</span><span style="color:var(--orange);font-weight:700;">35%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:35%;background:linear-gradient(90deg,#FF8C00,#FFB800);"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;font-weight:600;">SaaS</span><span style="color:var(--orange);font-weight:700;">20%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:20%;background:linear-gradient(90deg,#FFB800,#FFD700);"></div></div>
+          </div>
+        </div>
+        <div class="formula-box" style="margin-top:20px;">
+          <span class="fm"><span data-lang="en">Classification:</span><span data-lang="es" style="display:none">Clasificación:</span> </span>
+          <span class="fo">INDEPENDENT PROJECT</span><br>
+          <span class="fm"><span data-lang="en">Market target:</span><span data-lang="es" style="display:none">Objetivo mercado:</span> </span>
+          <span class="fg">6–8% global share by 2028</span>
+        </div>
+      </div>
+
+      <!-- Stress test -->
+      <div class="card">
+        <div class="metric-label" style="margin-bottom:20px;"><span data-lang="en">NPV Stress Test</span><span data-lang="es" style="display:none">Prueba de Estrés VPN</span></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><span data-lang="en">Scenario</span><span data-lang="es" style="display:none">Escenario</span></th>
+                <th class="num">NPV</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td style="color:var(--red);">Bear −30%</td><td class="num positive">$4,120M</td></tr>
+              <tr><td style="color:var(--orange);">Base</td><td class="num positive">$18,240M</td></tr>
+              <tr><td style="color:var(--green);">Bull +30%</td><td class="num positive">$31,800M</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="metric-label" style="margin:20px 0 14px;"><span data-lang="en">Technical Scope</span><span data-lang="es" style="display:none">Alcance Técnico</span></div>
+        <div class="kv-grid">
+          <div class="kv"><div class="k">New DCs</div><div class="v" style="color:var(--orange);">8</div></div>
+          <div class="kv"><div class="k">Servers</div><div class="v">500K+</div></div>
+          <div class="kv"><div class="k">H200 GPUs</div><div class="v">400K</div></div>
+          <div class="kv"><div class="k">New Hires</div><div class="v">8,000+</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Technical scope detail -->
+    <div class="card">
+      <div class="metric-label" style="margin-bottom:20px;"><span data-lang="en">Global Expansion Map — New Data Centers</span><span data-lang="es" style="display:none">Mapa de Expansión Global — Nuevos Centros de Datos</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <span style="background:var(--orange-dim);color:var(--orange);border:1px solid rgba(255,106,0,.3);padding:6px 14px;border-radius:100px;font-size:13px;font-weight:600;">🇧🇷 Brazil</span>
+        <span style="background:var(--orange-dim);color:var(--orange);border:1px solid rgba(255,106,0,.3);padding:6px 14px;border-radius:100px;font-size:13px;font-weight:600;">🇫🇷 France</span>
+        <span style="background:var(--orange-dim);color:var(--orange);border:1px solid rgba(255,106,0,.3);padding:6px 14px;border-radius:100px;font-size:13px;font-weight:600;">🇳🇱 Netherlands</span>
+        <span style="background:var(--orange-dim);color:var(--orange);border:1px solid rgba(255,106,0,.3);padding:6px 14px;border-radius:100px;font-size:13px;font-weight:600;">🇲🇽 Mexico</span>
+        <span style="background:var(--orange-dim);color:var(--orange);border:1px solid rgba(255,106,0,.3);padding:6px 14px;border-radius:100px;font-size:13px;font-weight:600;">🇯🇵 Japan</span>
+        <span style="background:var(--orange-dim);color:var(--orange);border:1px solid rgba(255,106,0,.3);padding:6px 14px;border-radius:100px;font-size:13px;font-weight:600;">🇰🇷 South Korea</span>
+        <span style="background:var(--orange-dim);color:var(--orange);border:1px solid rgba(255,106,0,.3);padding:6px 14px;border-radius:100px;font-size:13px;font-weight:600;">🇲🇾 Malaysia</span>
+        <span style="background:var(--orange-dim);color:var(--orange);border:1px solid rgba(255,106,0,.3);padding:6px 14px;border-radius:100px;font-size:13px;font-weight:600;">🇦🇪 Dubai</span>
+      </div>
+      <div style="margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+        <div class="kv"><div class="k"><span data-lang="en">Hardware per Hub</span><span data-lang="es" style="display:none">Hardware por Hub</span></div><div class="v" style="font-size:14px;color:var(--white);">500K+ servers · 200MW+</div></div>
+        <div class="kv"><div class="k">AI Chips</div><div class="v" style="font-size:14px;color:var(--white);">400K H200 + Zhenwu 810E</div></div>
+        <div class="kv"><div class="k"><span data-lang="en">Foundation Model</span><span data-lang="es" style="display:none">Modelo Base</span></div><div class="v" style="font-size:14px;color:var(--white);">Qwen3-Max · 1T params</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ ANALYSIS ═══════════════════════════ -->
+<section id="analysis">
+  <div class="container">
+    <div class="section-tag"><span data-lang="en">Section 03</span><span data-lang="es" style="display:none">Sección 03</span></div>
+    <h2 class="section-title">
+      <span data-lang="en"><span>Cash Flow</span> Analysis</span>
+      <span data-lang="es" style="display:none"><span>Análisis de</span> Flujos de Caja</span>
+    </h2>
+    <div class="divider"></div>
+
+    <!-- Metric summary cards -->
+    <div class="card-grid grid-3" style="margin-bottom:32px;">
+      <div class="metric-card">
+        <div class="metric-label">NPV</div>
+        <div class="metric-value" style="color:var(--green);">$18,240M</div>
+        <div class="metric-formula">NPV = Σ CF<sub>t</sub>/(1.092)<sup>t</sup> − I₀<br>= $76,927M − $58,687M</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">IRR</div>
+        <div class="metric-value" style="color:var(--orange);">34.8%</div>
+        <div class="metric-formula">Newton-Raphson method<br>IRR ≫ WACC 9.2% ✓</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">MIRR</div>
+        <div class="metric-value" style="color:var(--white);">14.7%</div>
+        <div class="metric-formula">FV(pos) $183,800M<br>PV(neg) $46,840M, n=10</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label"><span data-lang="en">Simple Payback</span><span data-lang="es" style="display:none">Recuperación Simple</span></div>
+        <div class="metric-value" style="color:var(--white);">7.65 <span style="font-size:16px;">yrs</span></div>
+        <div class="metric-formula">7 + (7,105 / 10,868)<br>= 7.65 <span data-lang="en">years</span><span data-lang="es" style="display:none">años</span></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label"><span data-lang="en">Discounted Payback</span><span data-lang="es" style="display:none">Recuperación Descontada</span></div>
+        <div class="metric-value" style="color:var(--white);">7.65 <span style="font-size:16px;">yrs</span></div>
+        <div class="metric-formula"><span data-lang="en">Turns positive Year 8</span><span data-lang="es" style="display:none">Positivo en Año 8</span><br>CumPV = $3,763M ← +</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">PI <span data-lang="en">(Profitability Index)</span><span data-lang="es" style="display:none">(Índice de Rentabilidad)</span></div>
+        <div class="metric-value" style="color:var(--green);">1.35</div>
+        <div class="metric-formula">PI = $76,927 / $58,687<br>PI &gt; 1 → <span data-lang="en">ACCEPT</span><span data-lang="es" style="display:none">ACEPTAR</span> ✓</div>
+      </div>
+    </div>
+
+    <!-- Cash Flow Table -->
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:16px;">
+      <span data-lang="en">Discounted Cash Flow Table</span>
+      <span data-lang="es" style="display:none">Tabla de Flujos de Caja Descontados</span>
+    </h3>
+    <div class="tbl-wrap" style="margin-bottom:32px;">
+      <table>
+        <thead>
+          <tr>
+            <th><span data-lang="en">Period</span><span data-lang="es" style="display:none">Período</span></th>
+            <th class="num"><span data-lang="en">Cash Flow (M)</span><span data-lang="es" style="display:none">Flujo de Caja (M)</span></th>
+            <th class="num"><span data-lang="en">Discount Factor</span><span data-lang="es" style="display:none">Factor de Descuento</span></th>
+            <th class="num">PV (M)</th>
+            <th class="num"><span data-lang="en">Cumulative PV (M)</span><span data-lang="es" style="display:none">PV Acumulado (M)</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span data-lang="en">Year 0</span><span data-lang="es" style="display:none">Año 0</span></td><td class="num negative">($18,000)</td><td class="num">1.000</td><td class="num negative">($18,000)</td><td class="num negative">($18,000)</td></tr>
+          <tr><td><span data-lang="en">Year 1</span><span data-lang="es" style="display:none">Año 1</span></td><td class="num negative">($18,000)</td><td class="num">0.916</td><td class="num negative">($16,488)</td><td class="num negative">($34,488)</td></tr>
+          <tr><td><span data-lang="en">Year 2</span><span data-lang="es" style="display:none">Año 2</span></td><td class="num negative">($16,400)</td><td class="num">0.839</td><td class="num negative">($13,760)</td><td class="num negative">($48,248)</td></tr>
+          <tr><td><span data-lang="en">Year 3</span><span data-lang="es" style="display:none">Año 3</span></td><td class="num positive">$4,200</td><td class="num">0.768</td><td class="num positive">$3,226</td><td class="num negative">($45,022)</td></tr>
+          <tr><td><span data-lang="en">Year 4</span><span data-lang="es" style="display:none">Año 4</span></td><td class="num positive">$9,800</td><td class="num">0.703</td><td class="num positive">$6,889</td><td class="num negative">($38,133)</td></tr>
+          <tr><td><span data-lang="en">Year 5</span><span data-lang="es" style="display:none">Año 5</span></td><td class="num positive">$14,500</td><td class="num">0.644</td><td class="num positive">$9,338</td><td class="num negative">($28,795)</td></tr>
+          <tr><td><span data-lang="en">Year 6</span><span data-lang="es" style="display:none">Año 6</span></td><td class="num positive">$18,000</td><td class="num">0.590</td><td class="num positive">$10,620</td><td class="num negative">($18,175)</td></tr>
+          <tr><td><span data-lang="en">Year 7</span><span data-lang="es" style="display:none">Año 7</span></td><td class="num positive">$20,500</td><td class="num">0.540</td><td class="num positive">$11,070</td><td class="num negative">($7,105)</td></tr>
+          <tr class="tr-highlight"><td><span data-lang="en">Year 8</span><span data-lang="es" style="display:none">Año 8</span> ← <span data-lang="en">positive</span><span data-lang="es" style="display:none">positivo</span></td><td class="num positive">$22,000</td><td class="num">0.494</td><td class="num positive">$10,868</td><td class="num positive">$3,763</td></tr>
+          <tr><td><span data-lang="en">Year 9</span><span data-lang="es" style="display:none">Año 9</span></td><td class="num positive">$24,000</td><td class="num">0.453</td><td class="num positive">$10,872</td><td class="num positive">$14,635</td></tr>
+          <tr class="tr-highlight"><td><span data-lang="en">Yr 10 + Terminal Value</span><span data-lang="es" style="display:none">Año 10 + Valor Terminal</span></td><td class="num positive">$26,000 + TV</td><td class="num">0.414</td><td class="num positive">$32,292</td><td class="num positive">$46,927</td></tr>
+          <tr class="tr-total"><td>Total PV</td><td class="num" colspan="2">—</td><td class="num">$76,927M</td><td class="num">NPV = $18,240M</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Cumulative NPV Chart -->
+    <div class="chart-box">
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:20px;color:var(--muted);">
+        <span data-lang="en">Cumulative Present Value Over Time</span>
+        <span data-lang="es" style="display:none">Valor Presente Acumulado en el Tiempo</span>
+      </h3>
+      <canvas id="cfChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ SIMULATOR ═══════════════════════════ -->
+<section id="simulator" style="background:linear-gradient(180deg,var(--bg),var(--surface));">
+  <div class="container">
+    <div class="section-tag"><span data-lang="en">Section 04</span><span data-lang="es" style="display:none">Sección 04</span></div>
+    <h2 class="section-title">
+      <span data-lang="en">Interactive <span>Financial</span> Simulator</span>
+      <span data-lang="es" style="display:none">Simulador <span>Financiero</span> Interactivo</span>
+    </h2>
+    <div class="divider"></div>
+    <p class="section-sub">
+      <span data-lang="en">Adjust the parameters below to see real-time NPV, IRR, and payback recalculations.</span>
+      <span data-lang="es" style="display:none">Ajusta los parámetros para ver recálculos en tiempo real de VPN, TIR y recuperación.</span>
+    </p>
+
+    <div class="sim-grid">
+      <!-- Controls -->
+      <div class="card">
+        <div class="metric-label" style="margin-bottom:24px;"><span data-lang="en">Parameters</span><span data-lang="es" style="display:none">Parámetros</span></div>
+
+        <div class="slider-group">
+          <div class="slider-label">
+            <span class="slider-name"><span data-lang="en">Initial Investment</span><span data-lang="es" style="display:none">Inversión Inicial</span></span>
+            <span class="slider-val" id="invVal">$52,400M</span>
+          </div>
+          <input type="range" id="invSlider" min="30000" max="80000" step="100" value="52400" oninput="updateSim()">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px;"><span>$30B</span><span>$80B</span></div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label">
+            <span class="slider-name"><span data-lang="en">Revenue Growth</span><span data-lang="es" style="display:none">Crecimiento de Ingresos</span></span>
+            <span class="slider-val" id="growthVal">22%</span>
+          </div>
+          <input type="range" id="growthSlider" min="5" max="50" step="0.5" value="22" oninput="updateSim()">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px;"><span>5%</span><span>50%</span></div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label">
+            <span class="slider-name">WACC</span>
+            <span class="slider-val" id="waccVal">9.2%</span>
+          </div>
+          <input type="range" id="waccSlider" min="5" max="18" step="0.1" value="9.2" oninput="updateSim()">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px;"><span>5%</span><span>18%</span></div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label">
+            <span class="slider-name"><span data-lang="en">Project Life</span><span data-lang="es" style="display:none">Vida del Proyecto</span></span>
+            <span class="slider-val" id="lifeVal">10 yrs</span>
+          </div>
+          <input type="range" id="lifeSlider" min="5" max="20" step="1" value="10" oninput="updateSim()">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px;"><span>5</span><span>20</span></div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label">
+            <span class="slider-name"><span data-lang="en">Terminal Growth Rate</span><span data-lang="es" style="display:none">Tasa de Crecimiento Terminal</span></span>
+            <span class="slider-val" id="tgVal">3%</span>
+          </div>
+          <input type="range" id="tgSlider" min="0" max="8" step="0.1" value="3" oninput="updateSim()">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px;"><span>0%</span><span>8%</span></div>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-label">
+            <span class="slider-name"><span data-lang="en">Operating Margin</span><span data-lang="es" style="display:none">Margen Operativo</span></span>
+            <span class="slider-val" id="marginVal">15%</span>
+          </div>
+          <input type="range" id="marginSlider" min="5" max="40" step="0.5" value="15" oninput="updateSim()">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px;"><span>5%</span><span>40%</span></div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="result-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+          <div class="metric-label"><span data-lang="en">Results</span><span data-lang="es" style="display:none">Resultados</span></div>
+          <div id="decisionBadge" class="badge badge-accept">✓ ACCEPT</div>
+        </div>
+        <div class="result-grid">
+          <div class="result-item">
+            <div class="rv" id="simNPV" style="color:var(--green);">$18,240M</div>
+            <div class="rl">NPV</div>
+          </div>
+          <div class="result-item">
+            <div class="rv" id="simIRR" style="color:var(--orange);">34.8%</div>
+            <div class="rl">IRR</div>
+          </div>
+          <div class="result-item">
+            <div class="rv" id="simMIRR" style="color:var(--white);">14.7%</div>
+            <div class="rl">MIRR</div>
+          </div>
+          <div class="result-item">
+            <div class="rv" id="simPB" style="color:var(--white);">7.65 yrs</div>
+            <div class="rl"><span data-lang="en">Payback</span><span data-lang="es" style="display:none">Recuperación</span></div>
+          </div>
+          <div class="result-item">
+            <div class="rv" id="simDPB" style="color:var(--white);">7.65 yrs</div>
+            <div class="rl"><span data-lang="en">Disc. Payback</span><span data-lang="es" style="display:none">Rec. Descontada</span></div>
+          </div>
+          <div class="result-item">
+            <div class="rv" id="simPI" style="color:var(--green);">1.35</div>
+            <div class="rl">PI</div>
+          </div>
+        </div>
+
+        <div class="chart-box" style="margin-top:0;">
+          <canvas id="simChart" style="max-height:220px;"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sim Cash Flow Table -->
+    <div class="tbl-wrap" style="margin-top:24px;">
+      <table>
+        <thead>
+          <tr>
+            <th><span data-lang="en">Year</span><span data-lang="es" style="display:none">Año</span></th>
+            <th class="num"><span data-lang="en">Cash Flow (M)</span><span data-lang="es" style="display:none">Flujo (M)</span></th>
+            <th class="num">PV (M)</th>
+            <th class="num"><span data-lang="en">Cumulative PV (M)</span><span data-lang="es" style="display:none">PV Acumulado (M)</span></th>
+          </tr>
+        </thead>
+        <tbody id="simTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ RISKS ═══════════════════════════ -->
+<section id="risks">
+  <div class="container">
+    <div class="section-tag"><span data-lang="en">Section 05</span><span data-lang="es" style="display:none">Sección 05</span></div>
+    <h2 class="section-title">
+      <span data-lang="en"><span>Risk</span> Analysis</span>
+      <span data-lang="es" style="display:none"><span>Análisis de</span> Riesgos</span>
+    </h2>
+    <div class="divider"></div>
+
+    <!-- Break-even -->
+    <div class="card" style="margin-bottom:32px;">
+      <div class="metric-label" style="margin-bottom:16px;"><span data-lang="en">Break-Even Analysis</span><span data-lang="es" style="display:none">Análisis de Punto de Equilibrio</span></div>
+      <div class="card-grid grid-3">
+        <div class="kv"><div class="k"><span data-lang="en">Fixed Costs / yr</span><span data-lang="es" style="display:none">Costos Fijos / año</span></div><div class="v" style="color:var(--white);">$9,200M</div></div>
+        <div class="kv"><div class="k">Variable Cost Ratio</div><div class="v" style="color:var(--white);">45%</div></div>
+        <div class="kv"><div class="k">Contribution Margin</div><div class="v" style="color:var(--orange);">55%</div></div>
+        <div class="kv"><div class="k"><span data-lang="en">Break-Even Revenue</span><span data-lang="es" style="display:none">Ingreso Punto Equilibrio</span></div><div class="v" style="color:var(--orange);">$16,727M</div></div>
+        <div class="kv"><div class="k"><span data-lang="en">Break-Even Clients</span><span data-lang="es" style="display:none">Clientes Punto Equilibrio</span></div><div class="v" style="color:var(--orange);">5,974</div></div>
+        <div class="kv"><div class="k"><span data-lang="en">Current Run Rate</span><span data-lang="es" style="display:none">Tasa Actual</span></div><div class="v" style="color:var(--green);">~$17.4B ✓</div></div>
+      </div>
+      <div class="formula-box" style="margin-top:20px;">
+        <span class="fm">BE = FC / (1 − VC ratio) = </span>
+        <span class="fo">$9,200M / (1 − 0.45) = </span>
+        <span class="fg">$16,727M/year</span><br>
+        <span class="fm"><span data-lang="en">Status: Current run rate</span><span data-lang="es" style="display:none">Estado: Tasa actual</span> ~$17.4B </span>
+        <span class="fg">→ <span data-lang="en">Already at break-even</span><span data-lang="es" style="display:none">Ya en punto de equilibrio</span> ✓</span>
+      </div>
+    </div>
+
+    <!-- Tornado Chart -->
+    <div class="tornado-wrap" style="margin-bottom:32px;">
+      <div class="metric-label" style="margin-bottom:20px;"><span data-lang="en">Sensitivity Tornado Chart — NPV Impact ($M)</span><span data-lang="es" style="display:none">Gráfico Tornado de Sensibilidad — Impacto en VPN ($M)</span></div>
+      <canvas id="tornadoChart" style="max-height:320px;"></canvas>
+    </div>
+
+    <!-- Scenarios -->
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:16px;">
+      <span data-lang="en">Scenario Analysis</span>
+      <span data-lang="es" style="display:none">Análisis de Escenarios</span>
+    </h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><span data-lang="en">Scenario</span><span data-lang="es" style="display:none">Escenario</span></th>
+            <th><span data-lang="en">Growth</span><span data-lang="es" style="display:none">Crecimiento</span></th>
+            <th>WACC</th>
+            <th class="num">NPV</th>
+            <th class="num">IRR</th>
+            <th class="num"><span data-lang="en">Payback</span><span data-lang="es" style="display:none">Recuperación</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="color:var(--red);font-weight:700;">🔴 Bear</td>
+            <td>10%</td><td>12%</td>
+            <td class="num positive">$4,120M</td>
+            <td class="num">16.2%</td>
+            <td class="num">9.1 yrs</td>
+          </tr>
+          <tr>
+            <td style="color:var(--orange);font-weight:700;">🟠 Base</td>
+            <td>22%</td><td>9.2%</td>
+            <td class="num positive">$18,240M</td>
+            <td class="num">34.8%</td>
+            <td class="num">7.65 yrs</td>
+          </tr>
+          <tr>
+            <td style="color:var(--green);font-weight:700;">🟢 Bull</td>
+            <td>35%</td><td>8.0%</td>
+            <td class="num positive">$31,800M</td>
+            <td class="num">48.5%</td>
+            <td class="num">6.2 yrs</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ REAL OPTIONS ═══════════════════════════ -->
+<section id="realoptions" style="background:linear-gradient(180deg,var(--bg),var(--surface));">
+  <div class="container">
+    <div class="section-tag"><span data-lang="en">Section 06</span><span data-lang="es" style="display:none">Sección 06</span></div>
+    <h2 class="section-title">
+      <span data-lang="en"><span>Real</span> Options Analysis</span>
+      <span data-lang="es" style="display:none"><span>Análisis de</span> Opciones Reales</span>
+    </h2>
+    <div class="divider"></div>
+
+    <!-- Option to Delay -->
+    <div class="option-card">
+      <div class="option-title">
+        <span class="option-tag tag-neutral">CALL</span>
+        <span data-lang="en">Option to Delay</span>
+        <span data-lang="es" style="display:none">Opción de Esperar</span>
+      </div>
+      <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:16px;">
+        <span data-lang="en">Binomial model — assess the value of waiting 1 year before committing capital.</span>
+        <span data-lang="es" style="display:none">Modelo binomial — evalúa el valor de esperar 1 año antes de comprometer capital.</span>
+      </p>
+      <div class="formula-box">
+        u = <span class="fo">1.350</span> &nbsp;|&nbsp; d = <span class="fo">0.741</span> &nbsp;|&nbsp; p = <span class="fo">0.499</span><br>
+        <span data-lang="en">Wait value</span><span data-lang="es" style="display:none">Valor de espera</span> = <span class="fg">$18,840M</span> &nbsp; vs &nbsp;
+        <span data-lang="en">Invest now</span><span data-lang="es" style="display:none">Invertir ahora</span> = <span class="fo">$18,240M</span>
+      </div>
+      <div class="kv-grid" style="margin-top:16px;">
+        <div class="kv"><div class="k">u (up)</div><div class="v" style="color:var(--green);">1.350</div></div>
+        <div class="kv"><div class="k">d (down)</div><div class="v" style="color:var(--red);">0.741</div></div>
+        <div class="kv"><div class="k">p (risk-neutral)</div><div class="v" style="color:var(--orange);">0.499</div></div>
+        <div class="kv"><div class="k"><span data-lang="en">Wait Value</span><span data-lang="es" style="display:none">Valor Espera</span></div><div class="v" style="color:var(--green);">$18,840M</div></div>
+        <div class="kv"><div class="k"><span data-lang="en">NPV Now</span><span data-lang="es" style="display:none">VPN Ahora</span></div><div class="v" style="color:var(--orange);">$18,240M</div></div>
+        <div class="kv"><div class="k"><span data-lang="en">Gap</span><span data-lang="es" style="display:none">Brecha</span></div><div class="v" style="color:var(--muted);">$600M</div></div>
+      </div>
+      <div style="margin-top:16px;background:rgba(0,200,117,.08);border:1px solid rgba(0,200,117,.25);border-radius:8px;padding:12px 16px;font-size:14px;color:var(--green);font-weight:600;">
+        ✓ <span data-lang="en">Decision: Invest NOW — competitive risk outweighs the $600M gap</span>
+        <span data-lang="es" style="display:none">Decisión: Invertir AHORA — el riesgo competitivo supera la brecha de $600M</span>
+      </div>
+    </div>
+
+    <!-- Option to Contract -->
+    <div class="option-card">
+      <div class="option-title">
+        <span class="option-tag tag-put">PUT</span>
+        <span data-lang="en">Option to Contract</span>
+        <span data-lang="es" style="display:none">Opción de Contraer</span>
+      </div>
+      <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:16px;">
+        <span data-lang="en">Trigger: If adoption rate &lt; 50% by Year 2, scale back to core Asia operations.</span>
+        <span data-lang="es" style="display:none">Disparador: Si la tasa de adopción &lt; 50% en Año 2, reducir a operaciones Asia.</span>
+      </p>
+      <div class="kv-grid">
+        <div class="kv"><div class="k"><span data-lang="en">Savings</span><span data-lang="es" style="display:none">Ahorro</span></div><div class="v" style="color:var(--green);">$32,000M</div></div>
+        <div class="kv"><div class="k">New NPV</div><div class="v" style="color:var(--orange);">$6,800M</div></div>
+        <div class="kv"><div class="k"><span data-lang="en">Option Value</span><span data-lang="es" style="display:none">Valor Opción</span></div><div class="v" style="color:var(--green);">$2,680M</div></div>
+        <div class="kv"><div class="k"><span data-lang="en">Trigger</span><span data-lang="es" style="display:none">Disparador</span></div><div class="v" style="font-size:13px;">Adoption &lt;50%</div></div>
+      </div>
+    </div>
+
+    <!-- Option to Abandon -->
+    <div class="option-card">
+      <div class="option-title">
+        <span class="option-tag tag-put">PUT</span>
+        <span data-lang="en">Option to Abandon</span>
+        <span data-lang="es" style="display:none">Opción de Abandonar</span>
+      </div>
+      <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:16px;">
+        <span data-lang="en">Trigger: Market share &lt; 3% at Year 3. Salvage infrastructure and IP to competitors.</span>
+        <span data-lang="es" style="display:none">Disparador: Cuota &lt;3% en Año 3. Vender infraestructura e IP a competidores.</span>
+      </p>
+      <div class="kv-grid">
+        <div class="kv"><div class="k"><span data-lang="en">Salvage Value</span><span data-lang="es" style="display:none">Valor de Rescate</span></div><div class="v" style="color:var(--yellow);">$4,500M</div></div>
+        <div class="kv"><div class="k"><span data-lang="en">Option Value</span><span data-lang="es" style="display:none">Valor Opción</span></div><div class="v" style="color:var(--green);">$380M</div></div>
+        <div class="kv"><div class="k"><span data-lang="en">Trigger</span><span data-lang="es" style="display:none">Disparador</span></div><div class="v" style="font-size:13px;">Share &lt;3%</div></div>
+        <div class="kv"><div class="k"><span data-lang="en">Timing</span><span data-lang="es" style="display:none">Momento</span></div><div class="v" style="font-size:13px;">Year 3</div></div>
+      </div>
+    </div>
+
+    <!-- Event Tree -->
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:16px;">
+      <span data-lang="en">Decision Tree — NPV Outcomes</span>
+      <span data-lang="es" style="display:none">Árbol de Decisión — Resultados VPN</span>
+    </h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th><span data-lang="en">Node</span><span data-lang="es" style="display:none">Nodo</span></th>
+            <th><span data-lang="en">State</span><span data-lang="es" style="display:none">Estado</span></th>
+            <th><span data-lang="en">Condition</span><span data-lang="es" style="display:none">Condición</span></th>
+            <th class="num"><span data-lang="en">Probability</span><span data-lang="es" style="display:none">Probabilidad</span></th>
+            <th class="num">NPV</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>N1</td><td style="color:var(--green);">High Growth</td><td><span data-lang="en">Adoption ≥ 70%</span><span data-lang="es" style="display:none">Adopción ≥ 70%</span></td><td class="num">25%</td><td class="num positive">$31,800M</td></tr>
+          <tr><td>N2</td><td style="color:var(--orange);">Base Case</td><td><span data-lang="en">Adoption 50–70%</span><span data-lang="es" style="display:none">Adopción 50–70%</span></td><td class="num">45%</td><td class="num positive">$18,240M</td></tr>
+          <tr><td>N3</td><td style="color:var(--yellow);">Moderate</td><td><span data-lang="en">Adoption 30–50%</span><span data-lang="es" style="display:none">Adopción 30–50%</span></td><td class="num">20%</td><td class="num positive">$6,800M</td></tr>
+          <tr><td>N4</td><td style="color:var(--red);">Bear</td><td><span data-lang="en">Adoption &lt; 30%</span><span data-lang="es" style="display:none">Adopción &lt; 30%</span></td><td class="num">8%</td><td class="num positive">$4,120M</td></tr>
+          <tr><td>N5</td><td style="color:var(--red);">Abandon</td><td><span data-lang="en">Share &lt; 3%</span><span data-lang="es" style="display:none">Cuota &lt; 3%</span></td><td class="num">2%</td><td class="num positive">$4,500M</td></tr>
+          <tr class="tr-total"><td colspan="3"><span data-lang="en">Expected NPV</span><span data-lang="es" style="display:none">VPN Esperado</span></td><td class="num">100%</td><td class="num positive">$17,784M</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ CONCLUSION ═══════════════════════════ -->
+<section id="conclusion">
+  <div class="container">
+    <div class="section-tag"><span data-lang="en">Section 07</span><span data-lang="es" style="display:none">Sección 07</span></div>
+    <h2 class="section-title">
+      <span data-lang="en"><span>Conclusion</span> &amp; Recommendation</span>
+      <span data-lang="es" style="display:none"><span>Conclusión</span> y Recomendación</span>
+    </h2>
+    <div class="divider"></div>
+
+    <!-- KPI Summary -->
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:16px;">
+      <span data-lang="en">KPI Summary</span>
+      <span data-lang="es" style="display:none">Resumen de KPIs</span>
+    </h3>
+    <div class="tbl-wrap" style="margin-bottom:32px;">
+      <table>
+        <thead>
+          <tr>
+            <th>KPI</th>
+            <th class="num"><span data-lang="en">Result</span><span data-lang="es" style="display:none">Resultado</span></th>
+            <th class="num"><span data-lang="en">Threshold</span><span data-lang="es" style="display:none">Umbral</span></th>
+            <th><span data-lang="en">Decision</span><span data-lang="es" style="display:none">Decisión</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>NPV</td><td class="num positive">$18,240M</td><td class="num">≥ $0</td>
+            <td><span style="background:rgba(0,200,117,.15);color:var(--green);padding:3px 10px;border-radius:4px;font-size:12px;font-weight:700;">✓ ACCEPT</span></td>
+          </tr>
+          <tr>
+            <td>IRR</td><td class="num positive">34.8%</td><td class="num">≥ WACC 9.2%</td>
+            <td><span style="background:rgba(0,200,117,.15);color:var(--green);padding:3px 10px;border-radius:4px;font-size:12px;font-weight:700;">✓ ACCEPT</span></td>
+          </tr>
+          <tr>
+            <td>MIRR</td><td class="num positive">14.7%</td><td class="num">≥ WACC 9.2%</td>
+            <td><span style="background:rgba(0,200,117,.15);color:var(--green);padding:3px 10px;border-radius:4px;font-size:12px;font-weight:700;">✓ ACCEPT</span></td>
+          </tr>
+          <tr>
+            <td>PI</td><td class="num positive">1.35</td><td class="num">≥ 1.0</td>
+            <td><span style="background:rgba(0,200,117,.15);color:var(--green);padding:3px 10px;border-radius:4px;font-size:12px;font-weight:700;">✓ ACCEPT</span></td>
+          </tr>
+          <tr>
+            <td><span data-lang="en">Payback</span><span data-lang="es" style="display:none">Recuperación</span></td><td class="num">7.65 yrs</td><td class="num">≤ 10 yrs</td>
+            <td><span style="background:rgba(0,200,117,.15);color:var(--green);padding:3px 10px;border-radius:4px;font-size:12px;font-weight:700;">✓ ACCEPT</span></td>
+          </tr>
+          <tr>
+            <td>Bear NPV</td><td class="num positive">$4,120M</td><td class="num">≥ $0</td>
+            <td><span style="background:rgba(0,200,117,.15);color:var(--green);padding:3px 10px;border-radius:4px;font-size:12px;font-weight:700;">✓ ROBUST</span></td>
+          </tr>
+          <tr>
+            <td><span data-lang="en">Break-even</span><span data-lang="es" style="display:none">Punto equilibrio</span></td><td class="num">$16,727M</td><td class="num">< $17.4B</td>
+            <td><span style="background:rgba(0,200,117,.15);color:var(--green);padding:3px 10px;border-radius:4px;font-size:12px;font-weight:700;">✓ ACHIEVED</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Capital Rationing comparison -->
+    <div class="card" style="margin-bottom:32px;">
+      <div class="metric-label" style="margin-bottom:16px;"><span data-lang="en">Capital Rationing — Alibaba Cloud vs Alternatives</span><span data-lang="es" style="display:none">Racionamiento de Capital — Alibaba Cloud vs Alternativas</span></div>
+      <div class="card-grid grid-3">
+        <div class="kv" style="background:rgba(255,106,0,.08);border:1px solid rgba(255,106,0,.3);">
+          <div class="k" style="color:var(--orange);">Alibaba Cloud AI</div>
+          <div class="v" style="color:var(--orange);">PI = 1.35</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">IRR 34.8%</div>
+        </div>
+        <div class="kv">
+          <div class="k">Mercedes-Benz CLA</div>
+          <div class="v">PI = 3.87</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">IRR 35% (est.)</div>
+        </div>
+        <div class="kv">
+          <div class="k"><span data-lang="en">Risk-Free Benchmark</span><span data-lang="es" style="display:none">Referencia Sin Riesgo</span></div>
+          <div class="v">4.5%</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">US Treasury</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phased implementation -->
+    <h3 style="font-size:18px;font-weight:800;margin-bottom:16px;">
+      <span data-lang="en">Phased Implementation Plan</span>
+      <span data-lang="es" style="display:none">Plan de Implementación por Fases</span>
+    </h3>
+    <div class="phase-grid">
+      <div class="phase phase-1">
+        <div class="phase-num">Phase 1 — FY2024</div>
+        <div class="phase-locations">🇧🇷 Brazil · 🇫🇷 France · 🇰🇷 South Korea</div>
+        <div class="phase-years"><span data-lang="en">Core markets — highest ROI priority</span><span data-lang="es" style="display:none">Mercados núcleo — mayor prioridad ROI</span></div>
+      </div>
+      <div class="phase phase-2">
+        <div class="phase-num">Phase 2 — FY2025</div>
+        <div class="phase-locations">🇦🇪 Dubai · 🇯🇵 Japan · 🇲🇾 Malaysia</div>
+        <div class="phase-years"><span data-lang="en">MENA + Southeast Asia expansion</span><span data-lang="es" style="display:none">Expansión MENA + Sureste Asiático</span></div>
+      </div>
+      <div class="phase phase-3">
+        <div class="phase-num">Phase 3 — FY2026</div>
+        <div class="phase-locations">🇳🇱 Netherlands · 🇲🇽 Mexico</div>
+        <div class="phase-years"><span data-lang="en">Europe + Latin America completion</span><span data-lang="es" style="display:none">Finalización Europa + Latinoamérica</span></div>
+      </div>
+    </div>
+
+    <!-- Final decision box -->
+    <div class="decision-box">
+      <div class="decision-title">
+        <span data-lang="en">✓ ACCEPT — INVEST NOW</span>
+        <span data-lang="es" style="display:none">✓ ACEPTAR — INVERTIR AHORA</span>
+      </div>
+      <div class="decision-sub">
+        <span data-lang="en">
+          All financial metrics exceed thresholds under both Base and Bear scenarios.<br>
+          NPV = $18,240M · IRR = 34.8% · PI = 1.35 · Payback = 7.65 years<br>
+          Real options provide $3,060M in downside protection (Contract + Abandon).<br>
+          Phased 3-year rollout mitigates geopolitical and execution risk.
+        </span>
+        <span data-lang="es" style="display:none">
+          Todas las métricas financieras superan los umbrales en escenarios Base y Pesimista.<br>
+          VPN = $18,240M · TIR = 34.8% · IP = 1.35 · Recuperación = 7.65 años<br>
+          Las opciones reales proveen $3,060M en protección a la baja.<br>
+          El despliegue por fases mitiga riesgos geopolíticos y de ejecución.
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ FOOTER ═══════════════════════════ -->
+<footer>
+  <p>
+    <strong>Alibaba Cloud AI Expansion</strong> — <span data-lang="en">Financial Evaluation Report</span><span data-lang="es" style="display:none">Reporte de Evaluación Financiera</span><br>
+    <span data-lang="en">Data: Alibaba Group FY2025 Q3 Earnings · Market research · Academic analysis</span>
+    <span data-lang="es" style="display:none">Datos: Resultados Q3 FY2025 Alibaba Group · Investigación de mercado · Análisis académico</span><br>
+    <span style="color:#444;font-size:12px;">$52.4B · WACC 9.2% · NPV $18,240M · IRR 34.8% · 2024–2026</span>
+  </p>
+</footer>
+
+<!-- ═══════════════════════════ JAVASCRIPT ═══════════════════════════ -->
+<script>
+// ── Language Toggle ──────────────────────────────────────────────
+var currentLang = 'en';
+function toggleLang() {
+  currentLang = currentLang === 'en' ? 'es' : 'en';
+  var btn = document.getElementById('langBtn');
+  btn.textContent = currentLang === 'en' ? 'ESP' : 'ENG';
+
+  // Toggle data-lang elements
+  document.querySelectorAll('[data-lang]').forEach(function(el) {
+    el.style.display = el.getAttribute('data-lang') === currentLang ? '' : 'none';
+  });
+
+  // Update nav link text
+  document.querySelectorAll('.nav-links a').forEach(function(a) {
+    var key = currentLang === 'en' ? a.getAttribute('data-en') : a.getAttribute('data-es');
+    if (key) a.textContent = key;
+  });
+}
+
+// ── Active nav on scroll ─────────────────────────────────────────
+var sections = ['hero','financial','project','analysis','simulator','risks','realoptions','conclusion'];
+var links = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', function() {
+  var pos = window.scrollY + 80;
+  sections.forEach(function(id, i) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (pos >= el.offsetTop && pos < el.offsetTop + el.offsetHeight) {
+      links.forEach(function(l) { l.classList.remove('active'); });
+      if (links[i]) links[i].classList.add('active');
+    }
+  });
+});
+
+// ── Cumulative NPV Chart (static) ────────────────────────────────
+var cfCtx = document.getElementById('cfChart').getContext('2d');
+var cfLabels = ['Y0','Y1','Y2','Y3','Y4','Y5','Y6','Y7','Y8','Y9','Y10'];
+var cfCumPV  = [-18000,-34488,-48248,-45022,-38133,-28795,-18175,-7105,3763,14635,46927];
+var cfChart = new Chart(cfCtx, {
+  type: 'line',
+  data: {
+    labels: cfLabels,
+    datasets: [{
+      label: 'Cumulative PV ($M)',
+      data: cfCumPV,
+      borderColor: '#FF6A00',
+      backgroundColor: 'rgba(255,106,0,0.08)',
+      borderWidth: 2.5,
+      pointRadius: 5,
+      pointBackgroundColor: cfCumPV.map(function(v) { return v >= 0 ? '#00C875' : '#FF4C4C'; }),
+      pointBorderColor: cfCumPV.map(function(v) { return v >= 0 ? '#00C875' : '#FF4C4C'; }),
+      fill: true,
+      tension: 0.3
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#888', font: { family: 'Arial' } } },
+      tooltip: {
+        callbacks: {
+          label: function(c) { return ' $' + c.raw.toLocaleString() + 'M'; }
+        }
+      }
+    },
+    scales: {
+      x: { ticks: { color: '#888' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+      y: {
+        ticks: {
+          color: '#888',
+          callback: function(v) { return '$' + (v/1000).toFixed(0) + 'B'; }
+        },
+        grid: { color: 'rgba(255,255,255,0.05)' }
+      }
+    }
+  }
+});
+
+// ── Tornado Chart ─────────────────────────────────────────────────
+var torCtx = document.getElementById('tornadoChart').getContext('2d');
+var torLabels = [
+  'Cloud Revenue Growth ±5%',
+  'Adoption Rate ±30%',
+  'WACC ±2%',
+  'Geopolitical Risk ±3%',
+  'Initial Investment ±15%'
+];
+var torLow  = [5200, 4120, 8100, 7400, 15580];
+var torHigh = [34100,31800,31200,29100,20900];
+var torBase = 18240;
+var torChart = new Chart(torCtx, {
+  type: 'bar',
+  data: {
+    labels: torLabels,
+    datasets: [
+      {
+        label: 'Low Scenario',
+        data: torLow,
+        backgroundColor: 'rgba(255,76,76,0.7)',
+        borderRadius: 4
+      },
+      {
+        label: 'High Scenario',
+        data: torHigh,
+        backgroundColor: 'rgba(0,200,117,0.7)',
+        borderRadius: 4
+      }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#888' } },
+      tooltip: {
+        callbacks: {
+          label: function(c) { return c.dataset.label + ': $' + c.raw.toLocaleString() + 'M'; }
+        }
+      }
+    },
+    scales: {
+      x: {
+        ticks: {
+          color: '#888',
+          callback: function(v) { return '$' + (v/1000).toFixed(0) + 'B'; }
+        },
+        grid: { color: 'rgba(255,255,255,0.05)' }
+      },
+      y: { ticks: { color: '#888' }, grid: { display: false } }
+    }
+  }
+});
+
+// ── Simulator ─────────────────────────────────────────────────────
+var simChartRef = null;
+
+function calcIRR(cfs) {
+  // Newton-Raphson
+  var r = 0.1;
+  for (var i = 0; i < 100; i++) {
+    var npv = 0, dnpv = 0;
+    for (var t = 0; t < cfs.length; t++) {
+      npv  += cfs[t] / Math.pow(1 + r, t);
+      dnpv -= t * cfs[t] / Math.pow(1 + r, t + 1);
+    }
+    if (Math.abs(npv) < 0.01) break;
+    if (dnpv === 0) break;
+    r -= npv / dnpv;
+  }
+  return r;
+}
+
+function calcMIRR(cfs, finRate, reinvestRate) {
+  var n = cfs.length - 1;
+  var fvPos = 0, pvNeg = 0;
+  for (var t = 0; t <= n; t++) {
+    if (cfs[t] >= 0) fvPos += cfs[t] * Math.pow(1 + finRate, n - t);
+    else pvNeg += cfs[t] / Math.pow(1 + reinvestRate, t);
+  }
+  if (pvNeg === 0) return 0;
+  return Math.pow(-fvPos / pvNeg, 1 / n) - 1;
+}
+
+function generateCFs(inv, growth, wacc, life, tg, margin) {
+  // inv in $M, growth & wacc as percentages, life in years
+  var w = wacc / 100;
+  var g = growth / 100;
+  var tgR = tg / 100;
+  var m = margin / 100;
+
+  // Base revenue starts at $17,400M
+  var baseRev = 17400;
+  var cfs = [];
+
+  // Investment phase: split inv over first 3 years
+  var inv0 = inv * 0.343; // ~18,000
+  var inv1 = inv * 0.343; // ~18,000
+  var inv2 = inv * 0.313; // ~16,400
+
+  for (var yr = 0; yr <= life; yr++) {
+    var rev = baseRev * Math.pow(1 + g, yr);
+    var opex = 9200; // fixed base OPEX
+    var operatingCF = rev * m - opex * (yr > 3 ? 1 : 0.3 * yr);
+
+    var capex = 0;
+    if (yr === 0) capex = inv0;
+    else if (yr === 1) capex = inv1;
+    else if (yr === 2) capex = inv2;
+
+    var cf;
+    if (yr < 3) {
+      cf = -capex + (yr > 0 ? rev * m * 0.2 : 0);
+    } else {
+      cf = rev * m - 9200;
+    }
+
+    // Terminal value at last year
+    if (yr === life) {
+      var lastCF = rev * m - 9200;
+      var tv = lastCF * (1 + tgR) / (w - tgR);
+      cf += tv;
+    }
+    cfs.push(cf);
+  }
+  return cfs;
+}
+
+function updateSim() {
+  var inv    = parseFloat(document.getElementById('invSlider').value);
+  var growth = parseFloat(document.getElementById('growthSlider').value);
+  var wacc   = parseFloat(document.getElementById('waccSlider').value);
+  var life   = parseInt(document.getElementById('lifeSlider').value);
+  var tg     = parseFloat(document.getElementById('tgSlider').value);
+  var margin = parseFloat(document.getElementById('marginSlider').value);
+
+  // Update display labels
+  document.getElementById('invVal').textContent    = '$' + inv.toLocaleString() + 'M';
+  document.getElementById('growthVal').textContent = growth.toFixed(1) + '%';
+  document.getElementById('waccVal').textContent   = wacc.toFixed(1) + '%';
+  document.getElementById('lifeVal').textContent   = life + ' yrs';
+  document.getElementById('tgVal').textContent     = tg.toFixed(1) + '%';
+  document.getElementById('marginVal').textContent = margin.toFixed(1) + '%';
+
+  var cfs = generateCFs(inv, growth, wacc, life, tg, margin);
+  var w = wacc / 100;
+
+  // NPV
+  var npv = 0;
+  var pvArr = [], cumPV = [], cumSum = 0;
+  for (var t = 0; t < cfs.length; t++) {
+    var pv = cfs[t] / Math.pow(1 + w, t);
+    npv += pv;
+    pvArr.push(pv);
+    cumSum += pv;
+    cumPV.push(cumSum);
+  }
+
+  // IRR
+  var irr = calcIRR(cfs);
+  // MIRR
+  var mirr = calcMIRR(cfs, w, w);
+
+  // Simple Payback
+  var cumCF = 0, pb = life;
+  for (var t2 = 0; t2 < cfs.length; t2++) {
+    var prev = cumCF;
+    cumCF += cfs[t2];
+    if (cumCF >= 0 && prev < 0) {
+      pb = t2 + (-prev) / cfs[t2];
+      break;
+    }
+  }
+
+  // Discounted Payback
+  var cumDCF = 0, dpb = life;
+  for (var t3 = 0; t3 < pvArr.length; t3++) {
+    var prevD = cumDCF;
+    cumDCF += pvArr[t3];
+    if (cumDCF >= 0 && prevD < 0) {
+      dpb = t3 + (-prevD) / pvArr[t3];
+      break;
+    }
+  }
+
+  // PI (ratio of PV of positives to PV of negatives)
+  var pvPos = 0, pvNegA = 0;
+  pvArr.forEach(function(p) { if (p >= 0) pvPos += p; else pvNegA += Math.abs(p); });
+  var pi = pvNegA > 0 ? (pvPos / pvNegA) : 99;
+
+  // Update result display
+  var fmt = function(n, d) { return n.toFixed(d !== undefined ? d : 0); };
+  var fmtM = function(n) {
+    var s = Math.abs(Math.round(n));
+    return (n < 0 ? '($' : '$') + s.toLocaleString() + (n < 0 ? 'M)' : 'M');
+  };
+
+  document.getElementById('simNPV').textContent  = fmtM(npv);
+  document.getElementById('simNPV').style.color  = npv >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('simIRR').textContent  = (irr * 100).toFixed(1) + '%';
+  document.getElementById('simMIRR').textContent = (mirr * 100).toFixed(1) + '%';
+  document.getElementById('simPB').textContent   = pb.toFixed(2) + ' yrs';
+  document.getElementById('simDPB').textContent  = dpb.toFixed(2) + ' yrs';
+  document.getElementById('simPI').textContent   = pi.toFixed(2);
+  document.getElementById('simPI').style.color   = pi >= 1 ? 'var(--green)' : 'var(--red)';
+
+  // Decision badge
+  var badge = document.getElementById('decisionBadge');
+  var accept = npv > 0 && irr > (wacc / 100) && pi >= 1;
+  badge.className = 'badge ' + (accept ? 'badge-accept' : 'badge-reject');
+  badge.textContent = accept ? '✓ ACCEPT' : '✗ REJECT';
+
+  // Update chart
+  var labels = cfs.map(function(_, i) { return 'Y' + i; });
+  if (simChartRef) {
+    simChartRef.data.labels = labels;
+    simChartRef.data.datasets[0].data = cumPV;
+    simChartRef.data.datasets[0].pointBackgroundColor = cumPV.map(function(v) { return v >= 0 ? '#00C875' : '#FF4C4C'; });
+    simChartRef.data.datasets[0].pointBorderColor = cumPV.map(function(v) { return v >= 0 ? '#00C875' : '#FF4C4C'; });
+    simChartRef.update();
+  }
+
+  // Update table
+  var tbody = document.getElementById('simTable');
+  tbody.innerHTML = '';
+  for (var i = 0; i < cfs.length; i++) {
+    var tr = document.createElement('tr');
+    if (cumPV[i] >= 0 && (i === 0 || cumPV[i-1] < 0)) tr.className = 'tr-highlight';
+    var cfCls = cfs[i] >= 0 ? 'positive' : 'negative';
+    var pvCls = pvArr[i] >= 0 ? 'positive' : 'negative';
+    var cpvCls = cumPV[i] >= 0 ? 'positive' : 'negative';
+    tr.innerHTML =
+      '<td>Year ' + i + (i === life ? ' + TV' : '') + '</td>' +
+      '<td class="num ' + cfCls + '">' + fmtM(cfs[i]) + '</td>' +
+      '<td class="num ' + pvCls + '">' + fmtM(pvArr[i]) + '</td>' +
+      '<td class="num ' + cpvCls + '">' + fmtM(cumPV[i]) + '</td>';
+    tbody.appendChild(tr);
+  }
+}
+
+// Init simulator chart
+(function() {
+  var ctx = document.getElementById('simChart').getContext('2d');
+  simChartRef = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'Cumulative PV ($M)',
+        data: [],
+        borderColor: '#FF6A00',
+        backgroundColor: 'rgba(255,106,0,0.08)',
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: [],
+        pointBorderColor: [],
+        fill: true,
+        tension: 0.3
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: function(c) { return ' $' + Math.round(c.raw).toLocaleString() + 'M'; }
+          }
+        }
+      },
+      scales: {
+        x: { ticks: { color: '#888' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: {
+          ticks: {
+            color: '#888',
+            callback: function(v) { return '$' + (v/1000).toFixed(0) + 'B'; }
+          },
+          grid: { color: 'rgba(255,255,255,0.04)' }
+        }
+      }
+    }
+  });
+  updateSim(); // initial render
+})();
+</script>
+</body>
+</html>
